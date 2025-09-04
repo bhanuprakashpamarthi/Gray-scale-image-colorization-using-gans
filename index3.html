@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Image and Video Colorization</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .upload-section { margin-bottom: 20px; }
+        #imageResult, #videoResult { max-width: 100%; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Image Colorization</h1>
+    <div class="upload-section">
+        <form id="imageForm" enctype="multipart/form-data">
+            <input type="file" name="image" accept="image/*">
+            <button type="submit">Colorize Image</button>
+        </form>
+        <div id="imageResult"></div>
+    </div>
+
+    <h1>Video Colorization</h1>
+    <div class="upload-section">
+        <form id="videoForm" enctype="multipart/form-data">
+            <input type="file" name="video" accept="video/*">
+            <button type="submit">Colorize Video</button>
+        </form>
+        <div id="videoResult"></div>
+    </div>
+
+    <script>
+        document.getElementById('imageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            
+            fetch('/colorize', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                var url = URL.createObjectURL(blob);
+                var imageElement = document.createElement('img');
+                imageElement.src = url;
+                document.getElementById('imageResult').innerHTML = '';
+                document.getElementById('imageResult').appendChild(imageElement);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+
+        document.getElementById('videoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            
+            fetch('/colorize_video', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                var url = URL.createObjectURL(blob);
+                var videoElement = document.createElement('video');
+                videoElement.src = url;
+                videoElement.controls = true;
+                document.getElementById('videoResult').innerHTML = '';
+                document.getElementById('videoResult').appendChild(videoElement);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
